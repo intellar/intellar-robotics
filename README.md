@@ -34,7 +34,7 @@ Le studio local (`tools/pendant-studio/app.py`, Flask + Three.js) affiche les vr
 
 > [!IMPORTANT]
 > **Sécurité & restauration d'usine :**
-> - Avant tout flash du M5Stack Atom (`COM10`, verrouillé à `115200` bps), sauvegardez la flash de 4 Mo avec `esptool.py` (ou vérifiez l'accès à `AtomMain` dans **myStudio**).
+> - Avant tout flash du M5Stack Atom (`COM10`, verrouillé à `115200` bps), suivez le [guide de flash complet](docs/flashing_guide.md) (sauvegarde 4 Mo `esptool.py` ou `AtomMain` dans **myStudio**).
 > - La limite logicielle **`J3 ≥ -115°`** est verrouillée en dur dans l'Atom, le pendant et le studio PC pour protéger le connecteur USB-C de l'Atom.
 
 ---
@@ -60,6 +60,7 @@ intellar-robotics/
 ├── docs/
 │   ├── STORY.md                       # Journal d'ingénierie complet & résultats intermédiaires
 │   ├── architecture.md                # Architecture logicielle & matérielle
+│   ├── flashing_guide.md              # Tutoriel complet : backup, flash Atom/Pendant & restauration
 │   ├── servo_bus_protocol.md          # Protocole bus Feetech STS 1 Mbps (TX=21, RX=25)
 │   ├── benchmarks/                    # Traces JSON Stock vs atom_rt v1/v2
 │   ├── diagnostics/                   # Runs A/B complets (T1..T5, T3-step, tune_t3)
@@ -105,6 +106,8 @@ intellar-robotics/
 ---
 
 ## Démarrage rapide
+
+> 📖 **Guide pas-à-pas (sauvegarde usine, flash Atom/Pendant, MAC ESP-NOW, restauration) :** [docs/flashing_guide.md](docs/flashing_guide.md)
 
 ### 1. Firmware Bras (M5Stack Atom — `115200` bps)
 ```bash
