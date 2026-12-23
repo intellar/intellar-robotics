@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intellar Robotics — Teach Pendant Studio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="statusDot"></span>
+      <h1>INTELLAR ROBOTICS <small>MechArm 270 Studio</small></h1>
+    </div>
+
+    <div class="topbar-controls">
+      <select id="modeSelect" title="Backend">
+        <option value="sim">Simulateur 3D</option>
+        <option value="mecharm_stock">USB — MechArm 270 (Stock)</option>
+        <option value="intellar_usb">USB — Protocole Intellar</option>
+      </select>
+      <select id="portSelect" class="hidden" title="Port COM"></select>
+      <button id="connectBtn" class="btn btn-secondary">Connecter</button>
+
+      <label class="speed-box">
+        Vitesse <span id="speedVal">100%</span>
+        <input id="speedSlider" type="range" min="20" max="200" value="100" step="10" />
+      </label>
+
+      <button id="mspToggle" class="btn btn-outline" title="Prévisualiser la taille écran 4.0'' 480x320">
+        Vue 480×320
+      </button>
+      <button id="torqueBtn" class="btn btn-secondary">Couple: ON</button>
+      <button id="estopBtn" class="btn btn-danger">STOP</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Interactive 3D MechArm 270 View -->
+    <section class="viewport-card">
+      <div class="viewport-header">
+        <div>
+          <span class="badge" id="stateBadge">IDLE</span>
+          <span class="mono" id="loopBadge">100 Hz · 0 µs</span>
+        </div>
+        <span class="hint">Glisser pour pivoter · Molette pour zoomer</span>
+      </div>
+
+      <div id="viewport3d" class="viewport3d">
+        <div id="loadingOverlay" class="loading-overlay">
+          <div class="spinner"></div>
+          <span id="loadingText">Chargement des maillages 3D MechArm 270 (0/7)...</span>
+        </div>
+      </div>
+
+      <div class="pose-strip mono">
+        <div><span>X</span><strong id="poseX">0.0</strong> mm</div>
+        <div><span>Y</span><strong id="poseY">0.0</strong> mm</div>
+        <div><span>Z</span><strong id="poseZ">0.0</strong> mm</div>
+        <div><span>R</span><strong id="poseR">0.0</strong>°</div>
+        <div><span>P</span><strong id="poseP">0.0</strong>°</div>
+        <div><span>Y</span><strong id="poseYaw">0.0</strong>°</div>
+      </div>
+      <div id="errorBanner" class="error-banner hidden"></div>
+    </section>
+
+    <!-- Right: Teach Pendant Panel (can toggle to exact 480x320 MSP4031 frame) -->
+    <section class="pendant-shell" id="pendantShell">
+      <div class="pendant-screen" id="pendantScreen">
+        <nav class="tabs">
+          <button class="tab active" data-tab="joints">Joints</button>
+          <button class="tab" data-tab="cartesian">XYZ</button>
+          <button class="tab" data-tab="sequences">Séquences</button>
+          <button class="tab" data-tab="imu">IMU</button>
+          <button class="tab" data-tab="bench">Bench</button>
+        </nav>
+
+        <!-- TAB 1: JOINTS -->
+        <div class="tab-pane active" id="tab-joints">
+          <div class="step-row">
+            <span>Pas :</span>
+            <button class="chip" data-jstep="1">1°</button>
+            <button class="chip active" data-jstep="5">5°</button>
+            <button class="chip" data-jstep="15">15°</button>
+            <button class="chip" data-jstep="30">30°</button>
+          </div>
+          <div id="jointsContainer" class="joints-list"></div>
+        </div>
+
+        <!-- TAB 2: CARTESIAN -->
+        <div class="tab-pane" id="tab-cartesian">
+          <div class="step-row">
+            <span>Pas XYZ :</span>
+            <button class="chip" data-cstep="5">5 mm</button>
+            <button class="chip active" data-cstep="15">15 mm</button>
+            <button class="chip" data-cstep="30">30 mm</button>
+          </div>
+          <div class="cart-grid">
+            <div class="pad-group">
+              <h3>Plan XY</h3>
+              <div class="dpad">
+                <div></div>
+                <button class="jog-btn" data-cart="dx:1">+X</button>
+                <div></div>
+                <button class="jog-btn" data-cart="dy:1">+Y</button>
+                <button class="jog-btn center" id="cartHomeBtn">HOME</button>
+                <button class="jog-btn" data-cart="dy:-1">-Y</button>
+                <div></div>
+                <button class="jog-btn" data-cart="dx:-1">-X</button>
+                <div></div>
+              </div>
+            </div>
+            <div class="pad-group">
+              <h3>Hauteur Z</h3>
+              <div class="zpad">
+                <button class="jog-btn" data-cart="dz:1">+Z Haut</button>
+                <button class="jog-btn" data-cart="dz:-1">-Z Bas</button>
+              </div>
+              <h3 style="margin-top:10px">Poignet (J6)</h3>
+              <div class="zpad row">
+                <button class="jog-btn" id="wristMinus">↺ -15°</button>
+                <button class="jog-btn" id="wristPlus">↻ +15°</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SEQUENCES -->
+        <div class="tab-pane" id="tab-sequences">
+          <div class="seq-toolbar">
+            <input id="wpNameInput" type="text" placeholder="Nom du point..." />
+            <button id="addWpBtn" class="btn btn-primary">+ Enregistrer</button>
+          </div>
+          <div id="waypointsList" class="wp-list"></div>
+          <div class="seq-actions">
+            <button id="playOnceBtn" class="btn btn-primary">▶ Lire (1×)</button>
+            <button id="playLoopBtn" class="btn btn-secondary">∞ Boucle</button>
+            <button id="stopSeqBtn" class="btn btn-danger">■ Stop</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: IMU TELEOP -->
+        <div class="tab-pane" id="tab-imu">
+          <p class="imu-desc">
+            Maintenez <strong>HOLD IMU</strong> (ou la barre Espace) et inclinez le pad pour déplacer l'effecteur en temps réel, comme avec le <code>peri_IMU</code>.
+          </p>
+          <div class="imu-layout">
+            <div class="imu-pad" id="imuPad">
+              <div class="imu-crosshair"></div>
+              <div class="imu-knob" id="imuKnob"></div>
+              <span class="imu-label top">+X Avant</span>
+              <span class="imu-label bottom">-X Arrière</span>
+              <span class="imu-label left">+Y Gauche</span>
+              <span class="imu-label right">-Y Droite</span>
+            </div>
+            <div class="imu-side">
+              <label class="imu-z">
+                Inclinaison Z (<span id="imuZVal">0°</span>)
+                <input id="imuZSlider" type="range" min="-45" max="45" value="0" />
+              </label>
+              <button id="holdImuBtn" class="btn btn-hold">HOLD IMU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SMOOTHNESS BENCHMARK -->
+        <div class="tab-pane" id="tab-bench">
+          <div class="bench-actions">
+            <button id="benchSineBtn" class="btn btn-primary">▶ Sinusoïde J1-J3</button>
+            <button id="benchCircleBtn" class="btn btn-secondary">▶ Cercle XYZ</button>
+            <button id="benchStopBtn" class="btn btn-danger">■</button>
+          </div>
+          <div class="kpi-grid mono">
+            <div class="kpi"><span>Fréquence</span><strong id="kpiHz">0.0 Hz</strong></div>
+            <div class="kpi"><span>Latence moy.</span><strong id="kpiRtt">0.0 ms</strong></div>
+            <div class="kpi"><span>Erreur RMS</span><strong id="kpiErr">0.00°</strong></div>
+            <div class="kpi"><span>Saccade</span><strong id="kpiJerk">0.0</strong></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-legend">
+              <span class="leg-cmd">● Consigne (J1)</span>
+              <span class="leg-real">● Réel robot (J1)</span>
+            </div>
+            <canvas id="benchChart"></canvas>
+          </div>
+          <button id="benchExportBtn" class="btn btn-outline">Sauver Baseline (JSON)</button>
+        </div>
+      </div>
+
+      <!-- Simulated Intellar Engine peri_touchpad (4 capacitive keys) -->
+      <div class="touchpad-bar">
+        <span class="tp-title">peri_touchpad</span>
+        <button class="tp-key" id="tpHome">HOME</button>
+        <button class="tp-key" id="tpSave">SAVE PT</button>
+        <button class="tp-key" id="tpPlay">PLAY / PAUSE</button>
+        <button class="tp-key" id="tpImu">HOLD IMU</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

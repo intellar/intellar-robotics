@@ -1,0 +1,62 @@
+[
+  {
+    "label": "S3_J1_P32_D16_pu6",
+    "cfg": "@CFG 1.0 16.0 0.030 0.00 0 1.30 220 0",
+    "pid": "@J1PID 32 16 0 6",
+    "metrics": {
+      "avg_rtt_ms": 0.3,
+      "hz": 50.0,
+      "jerk_rms": 284.6,
+      "max_rtt_ms": 0.9,
+      "mode": "intellar_usb",
+      "rms_err_deg": 1.05,
+      "samples": 300,
+      "type": "sine"
+    },
+    "stalls_40ms": 3,
+    "load_reversals": 0,
+    "rms_servo_err": 1.302,
+    "max_servo_err": 3.2,
+    "scope_n": 315
+  },
+  {
+    "label": "S3_J1_P26_D12_I1",
+    "cfg": "@CFG 1.0 16.0 0.030 0.00 0 1.30 220 0",
+    "pid": "@J1PID 26 12 1 6",
+    "metrics": {
+      "avg_rtt_ms": 0.3,
+      "hz": 50.0,
+      "jerk_rms": 428.4,
+      "max_rtt_ms": 0.5,
+      "mode": "intellar_usb",
+      "rms_err_deg": 1.14,
+      "samples": 300,
+      "type": "sine"
+    },
+    "stalls_40ms": 3,
+    "load_reversals": 0,
+    "rms_servo_err": 1.425,
+    "max_servo_err": 3.36,
+    "scope_n": 315
+  },
+  {
+    "label": "S3_J1_P26_D12_gspd",
+    "cfg": "@CFG 1.0 16.0 0.030 0.00 1 1.15 120 0",
+    "pid": "@J1PID 26 12 1 6",
+    "metrics": {
+      "avg_rtt_ms": 0.3,
+      "hz": 50.0,
+      "jerk_rms": 192.5,
+      "max_rtt_ms": 0.8,
+      "mode": "intellar_usb",
+      "rms_err_deg": 1.16,
+      "samples": 300,
+      "type": "sine"
+    },
+    "stalls_40ms": 3,
+    "load_reversals": 0,
+    "rms_servo_err": 1.418,
+    "max_servo_err": 3.32,
+    "scope_n": 315
+  }
+]
