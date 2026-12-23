@@ -61,6 +61,7 @@ intellar-robotics/
 │   ├── STORY.md                       # Journal d'ingénierie complet & résultats intermédiaires
 │   ├── architecture.md                # Architecture logicielle & matérielle
 │   ├── flashing_guide.md              # Tutoriel complet : backup, flash Atom/Pendant & restauration
+│   ├── web_control_guide.md           # Tutoriel du contrôle web (Teach Pendant Studio 3D)
 │   ├── servo_bus_protocol.md          # Protocole bus Feetech STS 1 Mbps (TX=21, RX=25)
 │   ├── benchmarks/                    # Traces JSON Stock vs atom_rt v1/v2
 │   ├── diagnostics/                   # Runs A/B complets (T1..T5, T3-step, tune_t3)
@@ -124,6 +125,9 @@ pio run -e generic_s3
 ```
 
 ### 3. Lancer le Teach Pendant Studio 3D & la séquence de diagnostic
+
+> 📖 **Guide complet du contrôle web :** [docs/web_control_guide.md](docs/web_control_guide.md)
+
 ```bash
 python tools/pendant-studio/app.py
 # Ouvrir http://127.0.0.1:5000 dans le navigateur
