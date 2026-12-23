@@ -3,6 +3,9 @@
 **Intellar Robotics** est une pile logicielle temps réel open source qui transforme le bras robotique **Elephant Robotics MechArm 270 M5** en un robot fluide à **100 Hz**, pilotable **sans fil (`3,2 ms` RTT)** depuis un **Teach Pendant tactile + IMU** basé sur l'**Intellar Engine** (ou tout ESP32-S3 générique grâce à la couche HAL).
 
 > 📖 **Lire l'enquête d'ingénierie complète :** [docs/STORY.md](docs/STORY.md)
+> 🌐 **Article de blog :** [intellar.ca/blog/robotics](https://www.intellar.ca/blog/robotics)
+> 🛠️ **Page du projet :** [Hackaday.io](https://hackaday.io/project/207865-rewriting-the-mecharm-270-firmware)
+> 🎬 **Démo vidéo :** [YouTube Shorts](https://youtube.com/shorts/CcCG-Co4JDA)
 
 ![Benchmark Stock vs Intellar Robotics](docs/images/bench_stock_vs_intellar.png)
 
